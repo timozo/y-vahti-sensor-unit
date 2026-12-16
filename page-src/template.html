@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yövahti · Sensor Unit view</title>
+<style>
+:root {
+  --bg: #08080a;
+  --surface-solid: #111114;
+  --raised: #19191d;
+  --raised-hover: #222227;
+  --line: rgba(242, 242, 244, 0.09);
+  --line-strong: rgba(242, 242, 244, 0.18);
+  --text: #f2f2f4;
+  --secondary: #9a9aa2;
+  --muted: #6c6c75;
+  --beacon: #ff2442;
+  --beacon-soft: #ff556c;
+  --amber: #d49b38;
+  --upright: #8e8e98;
+  --changing: #2a2a30;
+  --mono: 'Cascadia Code', Consolas, 'DejaVu Sans Mono', monospace;
+  color-scheme: dark;
+  font: 14px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Inter, system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; min-width: 1180px; min-height: 860px; }
+h1, h2, p, dl, dt, dd { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 1.5px solid var(--text); outline-offset: 2px; }
+.accent { color: var(--beacon); }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+/* top bar */
+.bar { flex: none; height: 40px; display: flex; align-items: center; background: var(--surface-solid); border-bottom: 1px solid var(--line); white-space: nowrap; }
+.bar .brand { height: 100%; display: flex; align-items: center; padding: 0 18px; border-right: 1px solid var(--line); }
+.bar h1 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.bar .page { padding: 0 16px; color: var(--secondary); font-size: 14px; }
+.bar .page { border-right: 1px solid var(--line); height: 100%; display: flex; align-items: center; }
+.bar .chip { margin-left: auto; margin-right: 16px; display: flex; align-items: center; gap: 8px; color: var(--amber); font-family: var(--mono); font-size: 12px; }
+.bar .brand .sub { margin-left: 10px; color: var(--secondary); font-size: 14px; }
+.dot { width: 6px; height: 6px; border-radius: 999px; background: var(--amber); display: inline-block; flex: none; }
+
+/* layout */
+[hidden] { display: none !important; }
+#v-replay { flex: 1; min-height: 0; padding: 10px 12px 12px; display: grid; gap: 10px; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.lead { grid-column: 1 / -1; font-size: 14.5px; color: var(--text); padding: 2px 2px 0; }
+.lead b { font-weight: 600; }
+.nav { display: flex; align-items: center; gap: 6px; height: 100%; padding-left: 14px; }
+.nav button { height: 28px; padding: 0 13px; border-radius: 4px; background: var(--raised); border: 1px solid var(--line-strong); color: var(--text); font-size: 13.5px; white-space: nowrap; }
+.nav button:hover { background: var(--raised-hover); border-color: var(--secondary); }
+.nav button.on { background: var(--text); border-color: var(--text); color: var(--bg); font-weight: 600; box-shadow: 0 3px 0 -1px var(--beacon); }
+.lead { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+.golink { background: none; border: none; padding: 0; color: var(--secondary); font-size: 13.5px; white-space: nowrap; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.golink:hover { color: var(--text); text-decoration-color: var(--text); }
+.next { display: flex; justify-content: flex-end; gap: 10px; margin-top: auto; }
+.next button { height: 36px; padding: 0 16px; border-radius: 4px; background: var(--raised); border: 1px solid var(--line-strong); color: var(--text); font-size: 14.5px; }
+.next button.main { border-color: var(--beacon); }
+.next button:hover { background: var(--raised-hover); }
+.doc .next + .credit { margin-top: 0; }
+
+/* explainer tabs */
+.doc { flex: 1; min-height: 0; overflow: auto; padding: 26px 44px 30px; }
+.wrap { max-width: 1440px; min-height: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.doc .t { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+.doc .s { color: var(--secondary); font-size: 17px; line-height: 1.5; margin-top: 8px; max-width: 70em; }
+.doc .credit { color: var(--muted); font-size: 12.5px; margin-top: auto; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.three figure { margin: 0; }
+.three canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); image-rendering: pixelated; }
+.three figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 19px; }
+.three figcaption span:first-child { display: flex; align-items: center; gap: 10px; }
+.three figcaption .sq { width: 12px; height: 12px; }
+.three figcaption .nt { color: var(--secondary); font-size: 15px; }
+.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 18px; border-top: 1px solid var(--line); }
+.split .big { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.split .caprow { margin-top: 14px; font-size: 13px; }
+.steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.step { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 16px 16px 18px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.step h3 { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 500; min-height: 44px; }
+.step h3 .n { flex: none; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--text); color: var(--bg); font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.step .ill { height: 150px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px; }
+.step .ill canvas { height: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; }
+.step .ill .num { font-family: var(--mono); font-size: 34px; }
+.step .ill small { color: var(--muted); font-size: 12px; }
+.step p { color: var(--secondary); font-size: 14.5px; line-height: 1.5; }
+.rooms { display: flex; gap: 10px; }
+.rooms div { border: 1px solid var(--line-strong); border-radius: 4px; padding: 10px 14px; text-align: center; font-size: 14px; background: var(--raised); }
+.rooms div.te { border-color: var(--text); background: var(--bg); }
+.rooms div small { display: block; color: var(--secondary); font-size: 12.5px; }
+.mini { width: 100%; }
+.mini .ml { color: var(--muted); font-size: 11.5px; margin-bottom: 3px; }
+.mini .strip { height: 16px; margin-bottom: 8px; }
+.result { padding-top: 18px; border-top: 1px solid var(--line); }
+.result .big { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
+.chart { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 18px 22px 16px; display: grid; grid-template-columns: 270px 58px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+.chart .rl { font-size: 16px; }
+.chart .rl small { display: block; color: var(--secondary); font-size: 12.5px; margin-top: 2px; }
+.chart .rl small.mono { color: var(--muted); font-size: 12px; }
+.chart .ln { color: var(--muted); font-size: 12px; text-align: right; }
+.chart .strip { height: 18px; }
+.chart .gap { grid-column: 1 / -1; height: 12px; }
+.axis { position: relative; height: 22px; color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.axis span { position: absolute; top: 5px; transform: translateX(-50%); }
+.axis span::before { content: ''; position: absolute; left: 50%; top: -5px; height: 4px; border-left: 1px solid var(--muted); }
+.chart .legend { grid-column: 3; padding-top: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.tile { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 18px 20px 20px; }
+.tile .v { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile p { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-top: 10px; }
+.tile p.c { color: var(--muted); font-size: 12.5px; }
+.panel { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+.head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 14px; padding: 9px 0 8px; border-bottom: 1px solid var(--line); }
+.head h2 { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+.head h2 .n { width: 19px; height: 19px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--line-strong); border-radius: 3px; font-family: var(--mono); font-size: 11.5px; color: var(--secondary); }
+.head .hint { color: var(--secondary); font-family: var(--mono); font-size: 12px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.body { flex: 1; min-height: 0; padding: 12px 14px; }
+
+/* 1 heat picture */
+#p-view .body { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 14px; }
+.pic { display: flex; flex-direction: column; gap: 9px; min-width: 0; min-height: 0; }
+.heatbox { flex: 1; min-height: 0; position: relative; }
+.heat { position: absolute; left: 0; top: 0; border: 1px solid var(--line-strong); }
+.heat canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.viewchip { position: absolute; left: 8px; top: 8px; display: flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 3px; background: rgba(8, 8, 10, 0.78); border: 1px solid var(--line-strong); font-family: var(--mono); font-size: 11.5px; color: var(--text); }
+.viewchip svg { display: block; }
+.tag { position: absolute; transform: translateY(-100%); padding: 2px 8px; border-radius: 3px; font-family: var(--mono); font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.tag.below { transform: none; }
+.caprow { flex: none; display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.ramp { width: 96px; height: 6px; border-radius: 1px; background: linear-gradient(90deg, #0b0b0d, #0f0b0d, #1c0d12, #6b1626, #c81d38, #ff4a55, #ffb49a, #fff2e6); border: 1px solid var(--line); }
+.caprow .right { margin-left: auto; display: flex; align-items: center; gap: 7px; }
+.outl { width: 12px; height: 9px; border: 1.5px solid var(--text); }
+
+/* key to the picture, inside panel 1 */
+.key { display: flex; flex-direction: column; gap: 9px; min-height: 0; padding-left: 14px; border-left: 1px solid var(--line); overflow: hidden; }
+.kt { flex: none; color: var(--muted); font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; }
+.kt.two { padding-top: 10px; border-top: 1px solid var(--line); }
+.side { flex: none; width: 100%; height: auto; display: block; }
+.side text { font-family: inherit; }
+.cap { flex: none; color: var(--secondary); font-size: 12.5px; line-height: 1.4; }
+.examples { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; }
+.ex { flex: 1; min-height: 0; max-height: 96px; display: flex; align-items: center; gap: 12px; padding: 0; background: none; border: none; text-align: left; }
+.ex canvas { height: 100%; min-height: 44px; aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); image-rendering: pixelated; flex: none; }
+.ex.on canvas { border-color: var(--text); }
+.ex .nm { display: flex; align-items: center; gap: 7px; color: var(--secondary); font-size: 13.5px; }
+.ex.on .nm { color: var(--text); }
+.ex .nt { color: var(--muted); font-size: 12px; }
+.sq { width: 9px; height: 9px; flex: none; display: inline-block; }
+
+/* 3 right column */
+#col { display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+#p-model { flex: 1.15; }
+#p-steady { flex: 1; }
+#p-model .body { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-top: 18px; }
+.bars { display: grid; grid-template-columns: 78px 1fr 56px; align-items: center; row-gap: 20px; column-gap: 12px; color: var(--secondary); font-size: 15px; }
+.bars .track { height: 12px; background: var(--raised); border-radius: 1px; overflow: hidden; }
+.bars .fill { height: 100%; width: 0; }
+.bars .pct { text-align: right; font-family: var(--mono); font-size: 15px; }
+.bars .top { color: var(--text); }
+.ran { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+#p-steady .body { display: flex; flex-direction: column; justify-content: space-between; gap: 8px; padding-top: 18px; }
+.trained { color: var(--secondary); font-size: 14px; line-height: 1.45; padding-top: 12px; border-top: 1px solid var(--line); }
+.trained b { color: var(--text); font-weight: 500; }
+.rule { padding-top: 12px; border-top: 1px solid var(--line); }
+.rtext { color: var(--secondary); font-size: 14px; line-height: 1.45; }
+.rtext b { color: var(--text); font-weight: 500; }
+.rbar { position: relative; height: 8px; margin-top: 10px; background: var(--raised); border-radius: 1px; }
+.rbar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 1px; }
+.rbar b { position: absolute; top: -3px; bottom: -3px; width: 1.5px; background: var(--text); }
+.rscale { position: relative; height: 16px; margin-top: 4px; color: var(--muted); font-family: var(--mono); font-size: 11.5px; white-space: nowrap; }
+.rscale span { position: absolute; top: 0; }
+.rscale #rmid { transform: translateX(-50%); }
+.rscale #rend { right: 0; }
+.rule.off .rbar, .rule.off .rscale { visibility: hidden; }
+.move b { font-family: var(--mono); font-weight: 400; font-size: 14px; color: var(--text); }
+.move .why { margin-left: auto; color: var(--secondary); }
+.steady { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.steady .who { display: flex; align-items: center; gap: 14px; font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.steady .who .dot { width: 14px; height: 14px; }
+.steady .clock { text-align: right; }
+.steady .clock .t { font-family: var(--mono); font-size: 40px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.steady .clock .l { color: var(--muted); font-size: 12px; }
+.note { color: var(--secondary); font-size: 12.5px; }
+.note.small { color: var(--muted); font-size: 12px; }
+
+/* 4 timeline */
+#p-time { grid-column: 1 / -1; }
+#p-time .head { align-items: center; padding: 6px 0; }
+.tabs { display: flex; gap: 6px; margin-left: 18px; }
+.agree { margin-left: 16px; margin-right: auto; color: var(--secondary); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.agree b { color: var(--text); font-weight: 600; }
+.btn { height: 24px; padding: 0 10px; border-radius: 3px; background: var(--raised); border: 1px solid var(--line); font-family: var(--mono); font-size: 11.5px; color: var(--secondary); white-space: nowrap; }
+.btn:hover { background: var(--raised-hover); color: var(--text); }
+.btn.on { color: var(--text); border-color: var(--line-strong); background: var(--raised-hover); }
+.ctl { display: flex; align-items: center; gap: 6px; }
+.ctl .time { margin-left: 8px; font-family: var(--mono); font-size: 12px; color: var(--text); min-width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+#play { min-width: 64px; color: var(--text); border-color: var(--line-strong); }
+.tl { padding: 10px 14px 9px; display: grid; grid-template-columns: 108px 1fr; row-gap: 7px; align-items: center; }
+.tl .lab { color: var(--secondary); font-size: 13px; }
+.tl .lab.m { color: var(--text); font-weight: 500; }
+.strip { position: relative; height: 20px; background: var(--bg); border: 1px solid var(--line); display: flex; overflow: hidden; }
+.strip i { display: block; height: 100%; flex: none; }
+#track { grid-column: 2; grid-row: 1 / span 2; position: relative; display: grid; row-gap: 7px; cursor: pointer; touch-action: none; }
+#head-line { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; }
+.legend { grid-column: 2; display: flex; align-items: center; gap: 16px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.legend span { display: flex; align-items: center; gap: 6px; }
+.legend .now { margin-left: auto; font-family: var(--mono); font-size: 11.5px; color: var(--secondary); gap: 0; }
+.legend .now b { font-weight: 400; color: var(--text); }
+.legend .now .diff { color: var(--amber); }
+
+/* 5 where the data comes from */
+#p-data { grid-column: 1 / -1; }
+.src { display: grid; grid-template-columns: minmax(330px, 1.15fr) 1.15fr 0.8fr 1.7fr; padding: 10px 14px 11px; }
+.src > div { padding: 0 14px; border-left: 1px solid var(--line); min-width: 0; }
+.src > div:first-child { padding-left: 0; border-left: none; }
+.src dt { color: var(--muted); font-size: 11.5px; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.04em; }
+.src dd { font-size: 13px; margin-top: 3px; color: var(--text); }
+.src dd small { display: block; font-size: 12px; color: var(--secondary); margin-top: 1px; overflow-wrap: anywhere; }
+.src dd small.mono { font-size: 11.5px; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><h1>Yövahti<span class="accent">.</span></h1><span class="sub">Sensor Unit</span></div>
+  <nav class="nav" id="nav" aria-label="Views"><button data-v="replay">Replay</button><button data-v="sensor">What the sensor sees</button><button data-v="training">How we trained it</button><button data-v="proof">Results</button></nav>
+  <span class="chip"><i class="dot"></i>Recorded data, not live</span>
+</header>
+<main id="v-replay">
+  <p class="lead"><span><b>No camera.</b> A 32×24 pixel heat sensor and a tiny model tell if a person is upright, sitting or lying.</span><button class="golink" data-v="sensor">New here? See how it works →</button></p>
+  <section class="panel" id="p-view">
+    <div class="head"><h2><span class="n">1</span>The heat picture</h2><span class="hint">32×24 pixels of heat · 8 pictures a second</span></div>
+    <div class="body">
+      <div class="pic">
+        <div class="heatbox" id="heatbox">
+          <div class="heat" id="heat">
+            <canvas id="cv" width="32" height="24" aria-label="Thermal picture, 32 by 24 pixels, seen from above"></canvas>
+            <div class="viewchip"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><rect x="4.5" y="0.5" width="5" height="3" fill="none" stroke="#f2f2f4"/><path d="M7 4.5v6M4.5 8.2 7 10.8l2.5-2.6" fill="none" stroke="#f2f2f4" stroke-width="1.2"/><path d="M1 13h12" stroke="#9a9aa2"/></svg>Top-down view</div>
+            <div class="tag" id="tag"></div>
+          </div>
+        </div>
+        <div class="caprow"><span class="ramp"></span><span>0 to +6 °C warmer than the empty room</span><span class="right"><span class="outl"></span>white outline: the person</span></div>
+      </div>
+      <aside class="key" aria-label="How to read the picture">
+        <div class="kt">How to read it</div>
+        <svg class="side" viewBox="0 0 220 142" role="img" aria-label="Side view of the room: a thermal sensor on the ceiling at 2.4 metres looks straight down. From above, a person standing right below it is a small spot and a lying person is a long shape.">
+          <defs><linearGradient id="cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2442" stop-opacity="0.20"/><stop offset="1" stop-color="#ff2442" stop-opacity="0.03"/></linearGradient></defs>
+          <path d="M96 20 L30 100 L216 100 Z" fill="url(#cone)"/>
+          <path d="M96 20 L30 100 M96 20 L216 100" stroke="#ff556c" stroke-opacity="0.55" stroke-dasharray="3 3" fill="none"/>
+          <path d="M2 12 H218" stroke="#9a9aa2" stroke-width="1.5"/>
+          <rect x="88" y="12" width="16" height="8" rx="1" fill="#f2f2f4"/>
+          <text x="112" y="29" font-size="11.5" fill="#f2f2f4">thermal sensor</text>
+          <path d="M2 100 H218" stroke="#9a9aa2" stroke-width="1.5"/>
+          <path d="M8 14 V98 M4 14 H12 M4 98 H12" stroke="#6c6c75" fill="none"/>
+          <text x="15" y="60" font-size="11.5" fill="#9a9aa2">2.4 m</text>
+          <circle cx="96" cy="45" r="5.5" fill="#8e8e98"/><path d="M96 52 V80 M96 80 L90 99 M96 80 L102 99 M96 58 L88 73 M96 58 L104 73" stroke="#8e8e98" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="134" cy="93" r="5.5" fill="#ff2442"/><path d="M141 94 H176 M176 94 L198 92 M176 94 L198 97 M148 94 L160 88" stroke="#ff2442" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <rect x="87" y="109" width="18" height="7" fill="#8e8e98"/><rect x="128" y="109" width="72" height="7" fill="#ff2442"/>
+          <text x="92" y="131" text-anchor="middle" font-size="11" fill="#9a9aa2">short shape</text>
+          <text x="164" y="131" text-anchor="middle" font-size="11" fill="#9a9aa2">long shape</text>
+          <text x="2" y="116" font-size="10.5" fill="#6c6c75">from above</text>
+        </svg>
+        <div class="kt two">Examples, this recording</div>
+        <div class="examples" id="examples"></div>
+      </aside>
+    </div>
+  </section>
+
+  <div id="col">
+    <section class="panel" id="p-model">
+      <div class="head"><h2><span class="n">2</span>What the model says</h2><span class="hint">in a room it never saw</span></div>
+      <div class="body">
+        <div class="bars" id="bars"></div>
+        <div>
+          <div class="ran" id="ran" style="padding-top:12px;border-top:1px solid var(--line)">Tiny model: about 24,000 parameters · runs in this browser</div>
+          <div class="ran" style="padding-top:4px">Small enough for the ESP32-P4 chip of the Tab5 and similar microcontrollers</div>
+        </div>
+      </div>
+    </section>
+    <section class="panel" id="p-steady">
+      <div class="head"><h2><span class="n">3</span>Steady posture</h2><span class="hint" id="smooth">smoothed over 3 s · from our offline test</span></div>
+      <div class="body">
+        <div class="steady">
+          <div class="who"><i class="dot" id="sdot"></i><span id="sname">Lying</span></div>
+          <div class="clock"><div class="l" id="slabel">lying for</div><div class="t" id="stime">0:00</div></div>
+        </div>
+        <div class="rule">
+          <p class="rtext" id="rtext"></p>
+          <div class="rbar"><i id="rfill"></i><b id="rtick"></b></div>
+          <div class="rscale"><span>0:00</span><span id="rmid"></span><span id="rend"></span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" id="p-time">
+    <div class="head">
+      <h2>Timeline</h2>
+      <div class="tabs" id="tabs"></div>
+      <span class="agree" id="agree"></span>
+      <div class="ctl">
+        <button class="btn" id="play" title="Space">Pause</button>
+        <button class="btn spd on" data-s="1">1×</button><button class="btn spd" data-s="4">4×</button><button class="btn spd" data-s="8">8×</button>
+        <span class="time" id="time">0:00 / 0:00</span>
+      </div>
+    </div>
+    <div class="tl">
+      <span class="lab">Human label</span>
+      <div id="track">
+        <div class="strip" id="s-truth"></div>
+        <div class="strip" id="s-model"></div>
+        <div id="head-line"></div>
+      </div>
+      <span class="lab m">Our model</span>
+      <div class="legend">
+        <span><i class="sq" style="background:var(--upright)"></i>Upright</span>
+        <span><i class="sq" style="background:var(--amber)"></i>Sitting</span>
+        <span><i class="sq" style="background:var(--beacon)"></i>Lying</span>
+        <span><i class="sq" style="background:repeating-linear-gradient(135deg, #3a3a42 0 2px, #17171b 2px 4px)"></i>Between postures (not judged)</span>
+        <span><i class="sq" style="background:var(--bg);outline:1px solid var(--line-strong);outline-offset:-1px"></i>No label</span>
+        <span class="now" id="now"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-data">
+    <dl class="src">
+      <div><dt>Where the data comes from</dt><dd>FIR-Image-Action, a public research dataset<small class="mono">github.com/noahzhy/FIR-Image-Action-Dataset</small></dd></div>
+      <div><dt>Sensor</dt><dd>MLX90640 thermal sensor, 32×24 pixels<small>Indoors, on the ceiling at 2.4 m, looking straight down.</small></dd></div>
+      <div><dt>Licence</dt><dd>CC BY-NC 4.0<small>Credit required. No commercial use.</small></dd></div>
+      <div><dt>Human labels</dt><dd>Noted by the dataset authors: the action the person was doing<small>The model never sees the labels of this room. They only check its answers. Labels can lag a little at changes.</small></dd></div>
+    </dl>
+  </section>
+</main>
+
+<main class="doc" id="v-sensor" hidden><div class="wrap">
+  <header><h2 class="t">What the sensor sees</h2><p class="s">Three real frames from one recording, seen from the ceiling, looking straight down.</p></header>
+  <div class="three" id="sv-frames"></div>
+  <div class="split">
+    <svg class="side" viewBox="0 0 220 142" role="img" aria-label="Side view of the room: a thermal sensor on the ceiling at 2.4 metres looks straight down. From above, an upright person right below it is a short shape and a lying person is a long shape.">
+          <defs><linearGradient id="cone2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff2442" stop-opacity="0.20"/><stop offset="1" stop-color="#ff2442" stop-opacity="0.03"/></linearGradient></defs>
+          <path d="M96 20 L30 100 L216 100 Z" fill="url(#cone2)"/>
+          <path d="M96 20 L30 100 M96 20 L216 100" stroke="#ff556c" stroke-opacity="0.55" stroke-dasharray="3 3" fill="none"/>
+          <path d="M2 12 H218" stroke="#9a9aa2" stroke-width="1.5"/>
+          <rect x="88" y="12" width="16" height="8" rx="1" fill="#f2f2f4"/>
+          <text x="112" y="29" font-size="11.5" fill="#f2f2f4">thermal sensor</text>
+          <path d="M2 100 H218" stroke="#9a9aa2" stroke-width="1.5"/>
+          <path d="M8 14 V98 M4 14 H12 M4 98 H12" stroke="#6c6c75" fill="none"/>
+          <text x="15" y="60" font-size="11.5" fill="#9a9aa2">2.4 m</text>
+          <circle cx="96" cy="45" r="5.5" fill="#8e8e98"/><path d="M96 52 V80 M96 80 L90 99 M96 80 L102 99 M96 58 L88 73 M96 58 L104 73" stroke="#8e8e98" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="134" cy="93" r="5.5" fill="#ff2442"/><path d="M141 94 H176 M176 94 L198 92 M176 94 L198 97 M148 94 L160 88" stroke="#ff2442" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <rect x="87" y="109" width="18" height="7" fill="#8e8e98"/><rect x="128" y="109" width="72" height="7" fill="#ff2442"/>
+          <text x="92" y="131" text-anchor="middle" font-size="11" fill="#9a9aa2">short shape</text>
+          <text x="164" y="131" text-anchor="middle" font-size="11" fill="#9a9aa2">long shape</text>
+          <text x="2" y="116" font-size="10.5" fill="#6c6c75">from above</text>
+        </svg>
+    <div>
+      <p class="big">32×24 pixels of heat. No camera, no faces.</p>
+      <p class="s">Each pixel is a temperature. Brighter means warmer than the empty room. The white outline marks the person. The model reads only this picture.</p>
+      <div class="caprow"><span class="ramp"></span><span>0 to +6 °C warmer than the empty room</span></div>
+    </div>
+  </div>
+  <div class="next"><button data-v="replay">← Back to the replay</button><button class="main" data-v="training">Next: How we trained it →</button></div>
+  <p class="credit">Data: FIR-Image-Action dataset (MLX90640 thermal sensor, indoors, on the ceiling at 2.4 m), CC BY-NC 4.0. Recorded data, not a live sensor.</p>
+</div></main>
+
+<main class="doc" id="v-training" hidden><div class="wrap">
+  <header><h2 class="t">How we trained it</h2><p class="s">Five steps, from public recordings to a steady posture the alarm rule can read.</p></header>
+  <div class="steps">
+    <section class="step"><h3><span class="n">1</span>Real data</h3><div class="ill"><span class="num">7.9 h</span><small>126 recordings · 2 rooms</small></div><p>Public thermal recordings of people walking, sitting and lying. Seen from the ceiling.</p></section>
+    <section class="step"><h3><span class="n">2</span>Remove the empty room</h3><div class="ill"><canvas id="tv-frame" width="320" height="240"></canvas></div><p>Keep only what is warmer than the background. What is left is the person.</p></section>
+    <section class="step"><h3><span class="n">3</span>Learn</h3><div class="ill"><svg viewBox="0 0 200 90" width="100%" height="86" aria-hidden="true"><rect x="6" y="22" width="60" height="46" fill="none" stroke="#5e5e66"/><rect x="18" y="40" width="34" height="12" fill="#ff2442"/><path d="M70 45 H88" stroke="#5e5e66"/><rect x="92" y="14" width="7" height="62" rx="2" fill="#9a9aa2"/><rect x="110" y="22" width="7" height="46" rx="2" fill="#9a9aa2"/><rect x="128" y="30" width="7" height="30" rx="2" fill="#9a9aa2"/><path d="M140 45 H158" stroke="#5e5e66"/><circle cx="170" cy="22" r="6" fill="#8e8e98"/><circle cx="170" cy="45" r="6" fill="#d49b38"/><circle cx="170" cy="68" r="6" fill="#ff2442"/></svg><small>frame in, posture out</small></div><p>A tiny neural network (about 24,000 parameters) sees frames with the right answer.</p></section>
+    <section class="step"><h3><span class="n">4</span>Test</h3><div class="ill"><div class="rooms"><div>Room 1<small>learn</small></div><div class="te">Room 2<small>test</small></div></div><small>then the other way round</small></div><p>Only on a room it never saw.</p></section>
+    <section class="step"><h3><span class="n">5</span>Make it steady</h3><div class="ill"><div class="mini"><div class="ml">frame by frame</div><div class="strip" id="tv-raw"></div><div class="ml">steady</div><div class="strip" id="tv-rep"></div></div></div><p>Three networks vote, then 2 to 3 seconds of smoothing.</p></section>
+  </div>
+  <div class="result">
+    <p class="big">Lying found in 85 to 89 % of single frames. 97 % of the time over lying periods of half a minute or more.</p>
+    <p class="s">Tested on rooms the model never saw. Indoors, seen from the ceiling. Not yet tested outdoors, from a pole or in winter clothing.</p>
+  </div>
+  <div class="next"><button data-v="sensor">← What the sensor sees</button><button class="main" data-v="proof">Next: Results →</button></div>
+  <p class="credit">Data: FIR-Image-Action dataset (MLX90640 thermal sensor, indoors, on the ceiling at 2.4 m), CC BY-NC 4.0.</p>
+</div></main>
+
+<main class="doc" id="v-proof" hidden><div class="wrap">
+  <header><h2 class="t">Results: does it hold?</h2><p class="s">The alarm needs minutes, not frames. One real lying period of <span id="pv-secs">81</span> seconds, in a room the model never saw.</p></header>
+  <div class="chart" id="pv-chart"></div>
+  <div class="tiles">
+    <div class="tile"><div class="v">97 %</div><p>of the time reported as lying, over 61 lying periods of half a minute or more (53 minutes), in rooms the model never saw.</p></div>
+    <div class="tile"><div class="v">52 of 61</div><p>lying periods with no break from the first report to the end.</p></div>
+    <div class="tile"><div class="v">669 → 11</div><p>posture flips during lying, without and with smoothing.</p></div>
+    <div class="tile"><div class="v">0 of 29</div><p>one-minute check-ins fired on a sitting or walking person, in 7.9 hours.</p><p class="c">The dataset has almost no long sitting, so this is a first sign, not proof.</p></div>
+  </div>
+  <p class="s" style="margin-top:0">Still open: sitting is sometimes read as lying for a few seconds. Over all postures and all recordings the steady posture matches the human label about 80 % of the judged time. Not yet tested outdoors, from a pole or in winter clothing.</p>
+  <div class="next"><button data-v="training">← How we trained it</button><button class="main" data-v="replay">Back to the replay →</button></div>
+  <p class="credit">Example: recording 89 of the FIR-Image-Action dataset (CC BY-NC 4.0), from our offline test. Numbers: all lying periods of 30 s or longer, each judged by a model trained only on the other room.</p>
+</div></main>
+
+<script type="application/json" id="data">/*__DATA__*/</script>
+<script>
+/*__NETJS__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var D = JSON.parse(document.getElementById('data').textContent);
+  var FPS = 8, NAME = ['Upright', 'Sitting', 'Lying'], COL = ['#8e8e98', '#d49b38', '#ff2442'], CHG = '#2a2a30', HATCH = 'repeating-linear-gradient(135deg, #2f2f36 0 2px, #17171b 2px 6px)';
+  var CLS = [-1, 0, 0, 1, 2, 2, 3, 3, 3, 3, 3];                 // the dataset's 11 labels, grouped the way the model was tested
+  var NOTE = ['short shape', 'small spot', 'long shape'];
+  var $ = function (id) { return document.getElementById(id); };
+  function bytes(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+
+  var NETS = {}; for (var k in D.nets) NETS[k] = D.nets[k].map(YNet.load);
+  var RECS = D.recs.map(function (r) {
+    var n = r.n, raw = new Int8Array(n), truth = new Int8Array(n), rep = new Int8Array(n);
+    for (var i = 0; i < n; i++) { raw[i] = parseInt(r.raw[i], 16); truth[i] = CLS[raw[i]]; rep[i] = r.rep[i] === 'n' ? -1 : +r.rep[i]; }
+    var since = new Int32Array(n); for (var j = 1; j < n; j++) since[j] = rep[j] === rep[j - 1] ? since[j - 1] : j;
+    var probs = new Float32Array(n * 3); probs.fill(NaN);
+    return { n: n, room: r.room, file: r.file, win: r.win, nets: NETS[r.nets], frames: bytes(r.frames), raw: raw, truth: truth, rep: rep, since: since, moving: r.moving, ex: r.ex, probs: probs };
+  });
+  var HOLD = D.hold; D = null;
+
+  // colour ramp: 0 to +6 degrees above the empty room
+  var STOPS = [[11, 11, 13], [15, 11, 13], [28, 13, 18], [107, 22, 38], [200, 29, 56], [255, 74, 85], [255, 180, 154], [255, 242, 230]];
+  var LUT = new Uint8Array(256 * 3);
+  for (var q = 0; q < 256; q++) {
+    var deg = q / 255 * 14 - 2, u = Math.min(1, Math.max(0, deg / 6)) * 7, a = Math.min(6, Math.floor(u)), f = u - a;
+    for (var c = 0; c < 3; c++) LUT[q * 3 + c] = Math.round(STOPS[a][c] + (STOPS[a + 1][c] - STOPS[a][c]) * f);
+  }
+  var Q15 = Math.floor((1.5 + 2) / 14 * 255);                   // byte value for +1.5 degrees: warmer than this counts as a person
+
+  // the person: the largest warm area (gaps of up to two pixels still count as one body)
+  var lab = new Int16Array(768), stack = new Int32Array(768);
+  function person(fr) {
+    lab.fill(0); var n = 0, best = 0, bestSize = 0;
+    for (var s = 0; s < 768; s++) {
+      if (fr[s] <= Q15 || lab[s]) continue;
+      n++; var sp = 0, size = 0; stack[sp++] = s; lab[s] = n;
+      while (sp) {
+        var p = stack[--sp], r = (p / 32) | 0, cc = p % 32; size++;
+        for (var dr = -2; dr <= 2; dr++) for (var dc = -2; dc <= 2; dc++) {
+          var rr = r + dr, c2 = cc + dc; if (rr < 0 || rr > 23 || c2 < 0 || c2 > 31) continue;
+          var t = rr * 32 + c2; if (fr[t] > Q15 && !lab[t]) { lab[t] = n; stack[sp++] = t; }
+        }
+      }
+      if (size > bestSize) { bestSize = size; best = n; }
+    }
+    var mask = new Uint8Array(768), r0 = 24, r1 = -1, c0 = 32, c1 = -1;
+    if (best) for (var i = 0; i < 768; i++) if (lab[i] === best) { mask[i] = 1; var y = (i / 32) | 0, x = i % 32; if (y < r0) r0 = y; if (y > r1) r1 = y; if (x < c0) c0 = x; if (x > c1) c1 = x; }
+    return { mask: mask, size: bestSize, r0: r0, r1: r1, c0: c0, c1: c1 };
+  }
+
+  function draw(canvas, fr, pr, lw) {
+    var W = canvas.width, H = canvas.height, ctx = canvas.getContext('2d'), sx = W / 32, sy = H / 24;
+    for (var i = 0; i < 768; i++) {
+      var v = fr[i] * 3, x = i % 32, y = (i / 32) | 0;
+      ctx.fillStyle = 'rgb(' + LUT[v] + ',' + LUT[v + 1] + ',' + LUT[v + 2] + ')';
+      ctx.fillRect(Math.floor(x * sx), Math.floor(y * sy), Math.ceil(sx), Math.ceil(sy));
+    }
+    if (!pr.size) return;
+    var m = pr.mask; ctx.strokeStyle = '#f2f2f4'; ctx.lineWidth = lw; ctx.lineCap = 'square'; ctx.beginPath();
+    for (var j = 0; j < 768; j++) {
+      if (!m[j]) continue; var c = j % 32, r = (j / 32) | 0, X0 = c * sx, X1 = (c + 1) * sx, Y0 = r * sy, Y1 = (r + 1) * sy;
+      if (r === 0 || !m[j - 32]) { ctx.moveTo(X0, Y0); ctx.lineTo(X1, Y0); }
+      if (r === 23 || !m[j + 32]) { ctx.moveTo(X0, Y1); ctx.lineTo(X1, Y1); }
+      if (c === 0 || !m[j - 1]) { ctx.moveTo(X0, Y0); ctx.lineTo(X0, Y1); }
+      if (c === 31 || !m[j + 1]) { ctx.moveTo(X1, Y0); ctx.lineTo(X1, Y1); }
+    }
+    ctx.stroke();
+  }
+
+  // state
+  var S = { rec: 0, pos: 185.5 * FPS, playing: true, speed: 1, shown: -1, shownRec: -1, ms: [], view: 'replay' };
+  function R() { return RECS[S.rec]; }
+  function frameOf(r, i) { return r.frames.subarray(i * 768, i * 768 + 768); }
+  function mmss(sec) { sec = Math.floor(sec); return Math.floor(sec / 60) + ':' + ('0' + sec % 60).slice(-2); }
+  function probs(r, i) {
+    if (r.probs[i * 3] !== r.probs[i * 3]) {
+      var t0 = performance.now(), p = YNet.vote(r.nets, frameOf(r, i)), dt = performance.now() - t0;
+      r.probs.set(p, i * 3); S.ms.push(dt); if (S.ms.length > 15) S.ms.shift();
+    }
+    return [r.probs[i * 3], r.probs[i * 3 + 1], r.probs[i * 3 + 2]];
+  }
+
+  // static parts
+  var bars = $('bars'), barEls = [];
+  NAME.forEach(function (nm, k) {
+    var l = document.createElement('span'), t = document.createElement('div'), fl = document.createElement('div'), p = document.createElement('span');
+    l.textContent = nm; t.className = 'track'; fl.className = 'fill'; fl.style.background = COL[k]; t.appendChild(fl); p.className = 'pct';
+    bars.appendChild(l); bars.appendChild(t); bars.appendChild(p); barEls.push({ l: l, f: fl, p: p });
+  });
+  var tabs = $('tabs');
+  RECS.forEach(function (r, i) {
+    var b = document.createElement('button'); b.className = 'btn tab'; b.textContent = 'Recording ' + (i + 1) + ' · ' + mmss(r.n / FPS);
+    b.title = 'Key ' + (i + 1); b.addEventListener('click', function () { setRec(i, 0); }); tabs.appendChild(b);
+  });
+  function strip(el, vals) {
+    el.textContent = ''; var n = vals.length, a = 0;
+    for (var i = 1; i <= n; i++) if (i === n || vals[i] !== vals[a]) {
+      var s = document.createElement('i'); s.style.width = (i - a) / n * 100 + '%'; s.style.background = vals[a] < 0 ? 'transparent' : vals[a] === 3 ? HATCH : COL[vals[a]]; el.appendChild(s); a = i;
+    }
+  }
+  var exEls = [];
+  function setRec(i, t) {
+    S.rec = i; var r = R(); S.pos = Math.max(0, Math.min(r.n - 1, t * FPS)); S.shown = -1;
+    Array.prototype.forEach.call(tabs.children, function (b, j) { b.classList.toggle('on', j === i); });
+    strip($('s-truth'), r.truth); strip($('s-model'), r.rep);
+    var jd = 0, ok = 0; for (var q2 = 0; q2 < r.n; q2++) if (r.truth[q2] >= 0 && r.truth[q2] < 3 && r.rep[q2] >= 0) { jd++; if (r.truth[q2] === r.rep[q2]) ok++; }
+    $('agree').innerHTML = 'Matches the human label <b>' + Math.round(ok / jd * 100) + ' %</b> of the judged time here · about <b>80 %</b> over all unseen-room recordings';
+    $('agree').title = 'Steady posture against the human label, all three postures. Judged time is ' + Math.round(jd / r.n * 100) + ' % of this recording: the striped in-between parts are not counted. The three recordings shown were picked by hand.';
+    $('smooth').textContent = 'smoothed over ' + r.win + ' s · from our offline test';
+    var box = $('examples'); box.textContent = ''; exEls = [];
+    r.ex.forEach(function (fi, k) {
+      var b = document.createElement('button'), cv = document.createElement('canvas'), d = document.createElement('div');
+      b.className = 'ex'; b.title = 'Jump to this frame'; cv.width = 192; cv.height = 144;
+      d.innerHTML = '<div class="nm"><i class="sq" style="background:' + COL[k] + '"></i>' + NAME[k] + '</div><div class="nt">' + NOTE[k] + '</div>';
+      b.appendChild(cv); b.appendChild(d); box.appendChild(b); exEls.push(b);
+      var fr = frameOf(r, fi); draw(cv, fr, person(fr), 2);
+      b.addEventListener('click', function () { S.pos = fi; S.shown = -1; });
+    });
+    render();
+  }
+
+  // sizing of the big picture
+  var heat = $('heat'), cv = $('cv');
+  function fit() {
+    var b = $('heatbox'), w = Math.floor(Math.min(b.clientWidth, b.clientHeight * 4 / 3)); if (w < 32) return;
+    var h = Math.floor(w * 3 / 4), dpr = window.devicePixelRatio || 1;
+    heat.style.width = w + 'px'; heat.style.height = h + 'px'; heat.style.left = Math.floor((b.clientWidth - w) / 2) + 'px';
+    var s = Math.max(1, Math.round((w - 2) * dpr / 32)); cv.width = 32 * s; cv.height = 24 * s; S.shown = -1;
+  }
+
+  function render() {
+    var r = R(), i = Math.max(0, Math.min(r.n - 1, Math.floor(S.pos)));
+    $('head-line').style.left = (i + 0.5) / r.n * 100 + '%';
+    $('time').textContent = mmss(i / FPS) + ' / ' + mmss(r.n / FPS);
+    if (i === S.shown && S.rec === S.shownRec) return;
+    S.shown = i; S.shownRec = S.rec;
+    var fr = frameOf(r, i), pr = person(fr), p = probs(r, i), cur = r.rep[i], top = p.indexOf(Math.max(p[0], p[1], p[2]));
+    draw(cv, fr, pr, Math.max(2, cv.width / 32 / 9));
+    for (var k = 0; k < 3; k++) {
+      barEls[k].f.style.width = (p[k] * 100).toFixed(1) + '%'; barEls[k].p.textContent = Math.round(p[k] * 100) + ' %';
+    }
+    for (var e = 0; e < 3; e++) { barEls[e].l.className = e === top ? 'top' : ''; barEls[e].p.className = 'pct' + (e === top ? ' top' : ''); }
+    if (S.ms.length) { var srt = S.ms.slice().sort(function (x, y) { return x - y; }); $('ran').textContent = 'Tiny model: about 24,000 parameters · ' + srt[srt.length >> 1].toFixed(0) + ' ms per frame in this browser'; }
+    // tag on the picture
+    var tag = $('tag');
+    if (cur >= 0 && pr.size) {
+      tag.hidden = false; tag.textContent = NAME[cur].toUpperCase();
+      tag.style.background = COL[cur]; tag.style.color = cur === 2 ? '#fff' : '#08080a';
+      var below = pr.r0 <= 3; tag.classList.toggle('below', below);
+      tag.style.top = (below ? (pr.r1 + 1.5) : (pr.r0 - 0.6)) / 24 * 100 + '%';
+      if (pr.c0 > 20) { tag.style.left = 'auto'; tag.style.right = (31 - pr.c1) / 32 * 100 + '%'; } else { tag.style.right = 'auto'; tag.style.left = pr.c0 / 32 * 100 + '%'; }
+    } else tag.hidden = true;
+    // steady posture and its timer
+    $('sdot').style.background = cur < 0 ? CHG : COL[cur]; $('sname').textContent = cur < 0 ? 'Starting' : NAME[cur];
+    $('stime').textContent = mmss((i - r.since[i]) / FPS); $('slabel').textContent = cur < 0 ? 'first second' : NAME[cur].toLowerCase() + ' for';
+    exEls.forEach(function (b, k) { b.classList.toggle('on', k === cur); });
+    // facts
+    var rule = document.querySelector('.rule'), el = (i - r.since[i]) / FPS;
+    if (cur === 1 || cur === 2) {
+      var lo = cur === 2 ? 60 : 180, hi = cur === 2 ? 180 : 540;
+      rule.classList.remove('off');
+      $('rtext').innerHTML = cur === 2 ? 'In the full system, the alarm rule asks <b>“are you OK?”</b> after <b>1 to 3 minutes</b> of lying. Sooner when it is colder.' : 'In the full system, the alarm rule waits three times longer for sitting: <b>3 to 9 minutes</b>. Sooner when it is colder.';
+      $('rfill').style.width = Math.min(100, el / hi * 100) + '%'; $('rfill').style.background = COL[cur];
+      $('rtick').style.left = lo / hi * 100 + '%'; $('rmid').style.left = lo / hi * 100 + '%';
+      $('rmid').textContent = mmss(lo) + ' coldest'; $('rend').textContent = mmss(hi) + ' mild';
+    } else { rule.classList.add('off'); $('rtext').innerHTML = 'In the full system, the alarm rule only starts a timer when a person is <b>lying or sitting</b>.'; }
+    // what the dataset and the model say right now
+    var raw = LABELS[r.raw[i]], t = r.truth[i], kind = t < 0 ? 'no label' : t === 3 ? 'between postures, not judged' : NAME[t].toLowerCase();
+    var verdict = (t < 0 || t === 3 || cur < 0) ? '' : (t === cur ? '&nbsp;·&nbsp;<b>match</b>' : '&nbsp;·&nbsp;<b class="diff">differs</b>');
+    $('now').innerHTML = 'now:&nbsp;human label&nbsp;<b>' + raw + '</b>&nbsp;(' + kind + ')&nbsp;·&nbsp;our model&nbsp;<b>' + (cur < 0 ? 'starting' : NAME[cur].toLowerCase()) + '</b>' + verdict;
+  }
+  var LABELS = /*__LABELS__*/[];
+
+  // playback
+  var last = 0;
+  function tick(now) {
+    var dt = last ? Math.min(0.25, (now - last) / 1000) : 0; last = now;
+    if (S.playing) { var r = R(); S.pos += dt * FPS * S.speed; if (S.pos >= r.n) S.pos = 0; }
+    render(); requestAnimationFrame(tick);
+  }
+  function setPlaying(v) { S.playing = v; $('play').textContent = v ? 'Pause' : 'Play'; }
+  function setSpeed(s) { S.speed = s; Array.prototype.forEach.call(document.querySelectorAll('.spd'), function (b) { b.classList.toggle('on', +b.dataset.s === s); }); }
+  $('play').addEventListener('click', function () { setPlaying(!S.playing); });
+  Array.prototype.forEach.call(document.querySelectorAll('.spd'), function (b) { b.addEventListener('click', function () { setSpeed(+b.dataset.s); }); });
+  var track = $('track'), dragging = false;
+  function seek(ev) { var bx = track.getBoundingClientRect(), f = Math.min(1, Math.max(0, (ev.clientX - bx.left) / bx.width)); S.pos = Math.min(R().n - 1, f * R().n); }
+  track.addEventListener('pointerdown', function (ev) { dragging = true; track.setPointerCapture(ev.pointerId); seek(ev); });
+  track.addEventListener('pointermove', function (ev) { if (dragging) seek(ev); });
+  track.addEventListener('pointerup', function () { dragging = false; }); track.addEventListener('pointercancel', function () { dragging = false; });
+  window.addEventListener('keydown', function (ev) {
+    if (S.view !== 'replay') return;
+    if (ev.key === ' ') { ev.preventDefault(); setPlaying(!S.playing); }
+    else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); var step = (ev.shiftKey ? 5 : 1) * FPS * (ev.key === 'ArrowLeft' ? -1 : 1); S.pos = Math.max(0, Math.min(R().n - 1, S.pos + step)); }
+    else if (ev.key >= '1' && ev.key <= String(RECS.length)) setRec(+ev.key - 1, 0);
+  });
+
+  window.addEventListener('keyup', function (ev) { if (ev.key === ' ') ev.preventDefault(); });      // space is play and pause everywhere, also with a button in focus
+  // address such as #rec=0&t=185.5&paused=1&speed=4 opens a fixed moment
+  var VIEWS = ['replay', 'sensor', 'training', 'proof'];
+  function setView(v) {
+    if (VIEWS.indexOf(v) < 0) v = 'replay'; S.view = v;
+    VIEWS.forEach(function (n) { $('v-' + n).hidden = n !== v; });
+    Array.prototype.forEach.call($('nav').children, function (b) { b.classList.toggle('on', b.dataset.v === v); if (b.dataset.v === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+    if (v === 'replay') { fit(); render(); }
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-v]'), function (b) { b.addEventListener('click', function () { setView(b.dataset.v); try { location.hash = b.dataset.v; } catch (e) {} var d = $('v-' + b.dataset.v); if (d.scrollTo) d.scrollTo(0, 0); }); });
+  function fromHash() {
+    var raw = location.hash.replace(/^#/, '');
+    if (raw.indexOf('=') < 0) { setView(raw || 'replay'); return; }          // a plain name such as #training opens that tab
+    var h = {}; raw.split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) h[p[0]] = p[1]; });
+    var rec = Math.max(0, Math.min(RECS.length - 1, parseInt(h.rec || '0', 10) || 0)), t = h.t !== undefined ? parseFloat(h.t) || 0 : (rec === 0 ? 185.5 : 0);
+    setSpeed([1, 4, 8].indexOf(+h.speed) >= 0 ? +h.speed : 1); setPlaying(h.paused !== '1'); setRec(rec, t); setView(h.view || 'replay');
+  }
+
+  // the explainer tabs, drawn once from the same data
+  function lane(el, vals, k) {
+    el.textContent = ''; var n = vals.length, a = 0;
+    for (var i = 1; i <= n; i++) if (i === n || (vals[i] === k) !== (vals[a] === k)) {
+      var s = document.createElement('i'); s.style.width = (i - a) / n * 100 + '%'; s.style.background = vals[a] === k ? COL[k] : 'transparent'; el.appendChild(s); a = i;
+    }
+  }
+  function codes(s) { var o = new Int8Array(s.length); for (var i = 0; i < s.length; i++) o[i] = s[i] === 'n' ? -1 : +s[i]; return o; }
+  (function () {
+    var r = RECS[0], box = $('sv-frames'), SHAPE = ['short shape', 'small spot', 'long shape'];
+    r.ex.forEach(function (fi, k) {
+      var f = document.createElement('figure'), cv = document.createElement('canvas'), c = document.createElement('figcaption');
+      cv.width = 960; cv.height = 720; var fr = frameOf(r, fi); draw(cv, fr, person(fr), 5);
+      c.innerHTML = '<span><i class="sq" style="background:' + COL[k] + '"></i>' + NAME[k] + '</span><span class="nt">' + SHAPE[k] + '</span>';
+      f.appendChild(cv); f.appendChild(c); box.appendChild(f);
+    });
+    var lf = frameOf(r, r.ex[2]); draw($('tv-frame'), lf, person(lf), 2.5);
+    var truth = codes(HOLD.truth), arg = codes(HOLD.arg), st = codes(HOLD.rep), lead = HOLD.lead * FPS, n = truth.length;
+    var a = lead + 24 * FPS, b = a + 26 * FPS; strip($('tv-raw'), arg.subarray(a, b)); strip($('tv-rep'), st.subarray(a, b));
+    var ch = $('pv-chart'), LN = ['lying', 'sitting', 'upright'], LK = [2, 1, 0];
+    function cell(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; ch.appendChild(d); return d; }
+    cell('rl', 'Human label'); cell('ln', ''); strip(cell('strip'), truth); cell('gap');
+    var stf = 0; for (var q = lead + 1; q < n; q++) if ((st[q] === 2) !== (st[q - 1] === 2)) stf++;
+    [['Frame by frame', 'the answer for every single frame', HOLD.rawflips + ' flips while lying', arg], ['After 2 to 3 s of smoothing', 'what the alarm rule reads', stf + ' flips while lying', st]].forEach(function (row, ri) {
+      for (var k = 0; k < 3; k++) {
+        if (k === 0) { var l = cell('rl', row[0] + '<small>' + row[1] + '</small><small class="mono">' + row[2] + '</small>'); l.style.gridRow = 'span 3'; }
+        cell('ln', LN[k]); lane(cell('strip'), row[3], LK[k]);
+      }
+      if (ri === 0) cell('gap');
+    });
+    cell('rl', ''); cell('ln', 'seconds'); var ax = cell('axis'), tot = n / FPS;
+    for (var s = 0; s <= HOLD.secs; s += 10) { var sp = document.createElement('span'); sp.textContent = s; sp.style.left = (HOLD.lead + s) / tot * 100 + '%'; ax.appendChild(sp); }
+    var lg = cell('legend', '<span><i class="sq" style="background:var(--upright)"></i>Upright</span><span><i class="sq" style="background:var(--amber)"></i>Sitting</span><span><i class="sq" style="background:var(--beacon)"></i>Lying</span><span><i class="sq" style="background:repeating-linear-gradient(135deg, #3a3a42 0 2px, #17171b 2px 4px)"></i>Between postures (label only)</span><span class="now">the person lies down at second 0</span>');
+    $('pv-secs').textContent = HOLD.secs;
+  })();
+  window.addEventListener('hashchange', fromHash);
+  if (window.ResizeObserver) new ResizeObserver(function () { fit(); render(); }).observe($('heatbox')); else window.addEventListener('resize', function () { fit(); render(); });
+  (function () { var r = RECS[0], fr = frameOf(r, 0); for (var w = 0; w < 8; w++) { var t0 = performance.now(); YNet.vote(r.nets, fr); if (w > 2) S.ms.push(performance.now() - t0); } })();
+  setSpeed(1); setPlaying(true); setRec(0, 185.5); fit(); fromHash(); requestAnimationFrame(tick);
+  window.__sensorUnit = { state: S, recs: RECS };
+})();
+</script>
+</body>
+</html>
