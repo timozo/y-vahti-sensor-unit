@@ -69,14 +69,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .doc .t { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
 .doc .s { color: var(--secondary); font-size: 17px; line-height: 1.5; margin-top: 8px; max-width: 70em; }
 .doc .credit { color: var(--muted); font-size: 12.5px; margin-top: auto; }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.doc header .s { max-width: none; }
+.split .s + .s { margin-top: 6px; }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; width: min(100%, max(720px, calc((100vh - 600px) * 4))); }
 .three figure { margin: 0; }
 .three canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line-strong); image-rendering: pixelated; }
 .three figcaption { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: 19px; }
 .three figcaption span:first-child { display: flex; align-items: center; gap: 10px; }
 .three figcaption .sq { width: 12px; height: 12px; }
 .three figcaption .nt { color: var(--secondary); font-size: 15px; }
-.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 18px; border-top: 1px solid var(--line); }
+.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 40px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
 .split .big { font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
 .split .caprow { margin-top: 14px; font-size: 13px; }
 .steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
@@ -97,22 +99,35 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mini .strip { height: 16px; margin-bottom: 8px; }
 .result { padding-top: 18px; border-top: 1px solid var(--line); }
 .result .big { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; }
-.chart { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 18px 22px 16px; display: grid; grid-template-columns: 270px 58px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+.chart { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 14px 22px 12px; display: grid; grid-template-columns: 270px 58px minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
 .chart .rl { font-size: 16px; }
 .chart .rl small { display: block; color: var(--secondary); font-size: 12.5px; margin-top: 2px; }
 .chart .rl small.mono { color: var(--muted); font-size: 12px; }
 .chart .ln { color: var(--muted); font-size: 12px; text-align: right; }
-.chart .strip { height: 18px; }
-.chart .gap { grid-column: 1 / -1; height: 12px; }
+.chart .strip { height: 15px; }
+.chart .gap { grid-column: 1 / -1; height: 8px; }
+#v-proof .wrap { gap: 16px; }
+.steps.chain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cols2.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; }
+.chain .step .ill { height: 120px; }
+.chain .step .ill .num { font-size: 30px; }
+.chain .step p { font-size: 15px; }
+.step p.st { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 12.5px; color: var(--text); }
+.step p.st.todo { color: var(--amber); }
 .axis { position: relative; height: 22px; color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
 .axis span { position: absolute; top: 5px; transform: translateX(-50%); }
 .axis span::before { content: ''; position: absolute; left: 50%; top: -5px; height: 4px; border-left: 1px solid var(--muted); }
 .chart .legend { grid-column: 3; padding-top: 6px; }
 .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.tile { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 18px 20px 20px; }
-.tile .v { font-size: 40px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile p { color: var(--secondary); font-size: 14px; line-height: 1.5; margin-top: 10px; }
+.tile { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; padding: 14px 20px 16px; }
+.tile .v { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.tile p { color: var(--secondary); font-size: 14px; line-height: 1.45; margin-top: 8px; }
 .tile p.c { color: var(--muted); font-size: 12.5px; }
+.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 40px; }
+.cols2 > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.cols2 h3 { margin: 0 0 8px; font-size: 16.5px; font-weight: 600; }
+.cols2 ul { margin: 0; padding-left: 18px; color: var(--secondary); font-size: 14.5px; line-height: 1.45; }
+.cols2 li + li { margin-top: 4px; }
 .panel { background: var(--surface-solid); border: 1px solid var(--line-strong); border-radius: 6px; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 .head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 14px; padding: 9px 0 8px; border-bottom: 1px solid var(--line); }
 .head h2 { font-size: 15px; font-weight: 500; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
@@ -226,7 +241,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 <body>
 <header class="bar">
   <div class="brand"><h1>Yövahti<span class="accent">.</span></h1><span class="sub">Sensor Unit</span></div>
-  <nav class="nav" id="nav" aria-label="Views"><button data-v="replay">Replay</button><button data-v="sensor">What the sensor sees</button><button data-v="training">How we trained it</button><button data-v="proof">Results</button></nav>
+  <nav class="nav" id="nav" aria-label="Views"><button data-v="replay">Replay</button><button data-v="sensor">What the sensor sees</button><button data-v="training">How we trained it</button><button data-v="proof">Results</button><button data-v="unit">On a real unit</button></nav>
   <span class="chip"><i class="dot"></i>Recorded data, not live</span>
 </header>
 <main id="v-replay">
@@ -337,7 +352,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </main>
 
 <main class="doc" id="v-sensor" hidden><div class="wrap">
-  <header><h2 class="t">What the sensor sees</h2><p class="s">Three real frames from one recording, seen from the ceiling, looking straight down.</p></header>
+  <header><h2 class="t">What the sensor sees</h2><p class="s">A heat sensor on the ceiling looks straight down. Eight times a second it measures the temperature at 768 points. These are three moments from one recording.</p></header>
   <div class="three" id="sv-frames"></div>
   <div class="split">
     <svg class="side" viewBox="0 0 220 142" role="img" aria-label="Side view of the room: a thermal sensor on the ceiling at 2.4 metres looks straight down. From above, an upright person right below it is a short shape and a lying person is a long shape.">
@@ -358,44 +373,84 @@ button { font: inherit; color: inherit; cursor: pointer; }
           <text x="2" y="116" font-size="10.5" fill="#6c6c75">from above</text>
         </svg>
     <div>
-      <p class="big">32×24 pixels of heat. No camera, no faces.</p>
-      <p class="s">Each pixel is a temperature. Brighter means warmer than the empty room. The white outline marks the person. The model reads only this picture.</p>
+      <p class="big">Each square is one temperature reading.</p>
+      <p class="s">Bright squares are warmer than the empty room. The white outline marks the person. The picture is 32 by 24 squares. That is too coarse to show a face.</p>
+      <p class="s">This picture is all the model gets. From it, the model names one of three postures: upright, sitting or lying.</p>
+      <p class="s">These recordings were made indoors, from a ceiling at 2.4 m. On the square the sensor would look down from a pole. That view is the next test.</p>
       <div class="caprow"><span class="ramp"></span><span>0 to +6 °C warmer than the empty room</span></div>
     </div>
   </div>
   <div class="next"><button data-v="replay">← Back to the replay</button><button class="main" data-v="training">Next: How we trained it →</button></div>
-  <p class="credit">Data: FIR-Image-Action dataset (MLX90640 thermal sensor, indoors, on the ceiling at 2.4 m), CC BY-NC 4.0. Recorded data, not a live sensor.</p>
+  <p class="credit">Data: FIR-Image-Action dataset, recorded indoors with an MLX90640 thermal sensor on the ceiling at 2.4 m. CC BY-NC 4.0.</p>
 </div></main>
 
 <main class="doc" id="v-training" hidden><div class="wrap">
-  <header><h2 class="t">How we trained it</h2><p class="s">Five steps, from public recordings to a steady posture the alarm rule can read.</p></header>
+  <header><h2 class="t">How we trained it</h2><p class="s">The model learned from recordings that people had labelled by hand. Then we tested it in a room it had not learned from.</p></header>
   <div class="steps">
-    <section class="step"><h3><span class="n">1</span>Real data</h3><div class="ill"><span class="num">7.9 h</span><small>126 recordings · 2 rooms</small></div><p>Public thermal recordings of people walking, sitting and lying. Seen from the ceiling.</p></section>
-    <section class="step"><h3><span class="n">2</span>Remove the empty room</h3><div class="ill"><canvas id="tv-frame" width="320" height="240"></canvas></div><p>Keep only what is warmer than the background. What is left is the person.</p></section>
-    <section class="step"><h3><span class="n">3</span>Learn</h3><div class="ill"><svg viewBox="0 0 200 90" width="100%" height="86" aria-hidden="true"><rect x="6" y="22" width="60" height="46" fill="none" stroke="#5e5e66"/><rect x="18" y="40" width="34" height="12" fill="#ff2442"/><path d="M70 45 H88" stroke="#5e5e66"/><rect x="92" y="14" width="7" height="62" rx="2" fill="#9a9aa2"/><rect x="110" y="22" width="7" height="46" rx="2" fill="#9a9aa2"/><rect x="128" y="30" width="7" height="30" rx="2" fill="#9a9aa2"/><path d="M140 45 H158" stroke="#5e5e66"/><circle cx="170" cy="22" r="6" fill="#8e8e98"/><circle cx="170" cy="45" r="6" fill="#d49b38"/><circle cx="170" cy="68" r="6" fill="#ff2442"/></svg><small>frame in, posture out</small></div><p>A tiny neural network (about 24,000 parameters) sees frames with the right answer.</p></section>
-    <section class="step"><h3><span class="n">4</span>Test</h3><div class="ill"><div class="rooms"><div>Room 1<small>learn</small></div><div class="te">Room 2<small>test</small></div></div><small>then the other way round</small></div><p>Only on a room it never saw.</p></section>
-    <section class="step"><h3><span class="n">5</span>Make it steady</h3><div class="ill"><div class="mini"><div class="ml">frame by frame</div><div class="strip" id="tv-raw"></div><div class="ml">steady</div><div class="strip" id="tv-rep"></div></div></div><p>Three networks vote, then 2 to 3 seconds of smoothing.</p></section>
+    <section class="step"><h3><span class="n">1</span>Recordings with labels</h3><div class="ill"><span class="num">7.9 h</span><small>126 recordings · 2 rooms</small></div><p>A public research dataset. Volunteers walk, sit and lie under the sensor. The researchers labelled what the person was doing at each moment. These are the human labels.</p></section>
+    <section class="step"><h3><span class="n">2</span>Remove the empty room</h3><div class="ill"><canvas id="tv-frame" width="320" height="240"></canvas></div><p>We take how warm each spot is when nobody is there and subtract it from every frame. What is left is the person. This only uses past frames, so a live unit can do the same.</p></section>
+    <section class="step"><h3><span class="n">3</span>Learn from one room</h3><div class="ill"><svg viewBox="0 0 200 90" width="100%" height="86" aria-hidden="true"><rect x="6" y="22" width="60" height="46" fill="none" stroke="#5e5e66"/><rect x="18" y="40" width="34" height="12" fill="#ff2442"/><path d="M70 45 H88" stroke="#5e5e66"/><rect x="92" y="14" width="7" height="62" rx="2" fill="#9a9aa2"/><rect x="110" y="22" width="7" height="46" rx="2" fill="#9a9aa2"/><rect x="128" y="30" width="7" height="30" rx="2" fill="#9a9aa2"/><path d="M140 45 H158" stroke="#5e5e66"/><circle cx="170" cy="22" r="6" fill="#8e8e98"/><circle cx="170" cy="45" r="6" fill="#d49b38"/><circle cx="170" cy="68" r="6" fill="#ff2442"/></svg><small>frame in, posture out</small></div><p>A small neural network (about 8,000 parameters) gets frames from room 1 together with their labels. It adjusts itself to match them as closely as it can.</p></section>
+    <section class="step"><h3><span class="n">4</span>Test in the other room</h3><div class="ill"><div class="rooms"><div>Room 1<small>learn</small></div><div class="te">Room 2<small>test</small></div></div><small>then the rooms are swapped</small></div><p>In room 2 the model gets only the heat pictures. Afterwards we compare its answers with the human labels. Then we swap the rooms and do it again, so each room is the test room once.</p></section>
+    <section class="step"><h3><span class="n">5</span>Make it steady</h3><div class="ill"><div class="mini"><div class="ml">frame by frame</div><div class="strip" id="tv-raw"></div><div class="ml">steady</div><div class="strip" id="tv-rep"></div></div></div><p>Three such networks vote (about 24,000 parameters together), and the result is averaged over 2 to 3 seconds. One odd frame then does not change the answer. We call this the steady posture.</p></section>
   </div>
   <div class="result">
-    <p class="big">Lying found in 85 to 89 % of single frames. 97 % of the time over lying periods of half a minute or more.</p>
-    <p class="s">Tested on rooms the model never saw. Indoors, seen from the ceiling. Not yet tested outdoors, from a pole or in winter clothing.</p>
+    <p class="big">The model never sees the human labels of the test room. We use them only to check its answers.</p>
+    <p class="s">The replay shows both as rows in its timeline: “Human label” and “Our model”. Where the two colours agree, the model agrees with the human label. The Results tab counts how often that happened.</p>
   </div>
   <div class="next"><button data-v="sensor">← What the sensor sees</button><button class="main" data-v="proof">Next: Results →</button></div>
-  <p class="credit">Data: FIR-Image-Action dataset (MLX90640 thermal sensor, indoors, on the ceiling at 2.4 m), CC BY-NC 4.0.</p>
+  <p class="credit">Data and labels: FIR-Image-Action dataset, CC BY-NC 4.0.</p>
 </div></main>
 
 <main class="doc" id="v-proof" hidden><div class="wrap">
-  <header><h2 class="t">Results: does it hold?</h2><p class="s">The alarm needs minutes, not frames. One real lying period of <span id="pv-secs">81</span> seconds, in a room the model never saw.</p></header>
+  <header><h2 class="t">Results</h2><p class="s" style="max-width:none">Every number here compares the model’s answer with the human label, in a room the model did not learn from. The chart shows one example: a person lying for <span id="pv-secs">81</span> seconds.</p></header>
   <div class="chart" id="pv-chart"></div>
   <div class="tiles">
-    <div class="tile"><div class="v">97 %</div><p>of the time reported as lying, over 61 lying periods of half a minute or more (53 minutes), in rooms the model never saw.</p></div>
-    <div class="tile"><div class="v">52 of 61</div><p>lying periods with no break from the first report to the end.</p></div>
-    <div class="tile"><div class="v">669 → 11</div><p>posture flips during lying, without and with smoothing.</p></div>
-    <div class="tile"><div class="v">0 of 29</div><p>one-minute check-ins fired on a sitting or walking person, in 7.9 hours.</p><p class="c">The dataset has almost no long sitting, so this is a first sign, not proof.</p></div>
+    <div class="tile"><div class="v">85 % and 89 %</div><p>of the single frames that a human labelled lying were also called lying by the model. One number for each test direction.</p></div>
+    <div class="tile"><div class="v">97 %</div><p>In 61 lying periods of 30 seconds or more (53 minutes in total), the steady posture said lying 97 % of the time. The count starts at its first “lying” answer.</p></div>
+    <div class="tile"><div class="v">52 of 61</div><p>lying periods where, after the first “lying” answer, the steady posture stayed on lying until the period ended.</p></div>
+    <div class="tile"><div class="v">28 of 29</div><p>In 7.9 hours the steady posture said lying for a full minute 29 times. 28 were a person labelled lying, 1 was a mix, none was sitting or upright.</p></div>
   </div>
-  <p class="s" style="margin-top:0">Still open: sitting is sometimes read as lying for a few seconds. Over all postures and all recordings the steady posture matches the human label about 80 % of the judged time. Not yet tested outdoors, from a pole or in winter clothing.</p>
-  <div class="next"><button data-v="training">← How we trained it</button><button class="main" data-v="replay">Back to the replay →</button></div>
-  <p class="credit">Example: recording 89 of the FIR-Image-Action dataset (CC BY-NC 4.0), from our offline test. Numbers: all lying periods of 30 s or longer, each judged by a model trained only on the other room.</p>
+  <div class="cols2">
+    <div><h3>What this shows</h3><ul>
+      <li>In these indoor recordings, a 32×24 heat picture was enough to find a lying person, even in a room the model had not learned from.</li>
+      <li>When the steady posture said lying for a full minute, a person was almost always labelled lying. One minute is the shortest wait before the alarm rule asks “are you OK?”.</li>
+      <li>Smoothing cut the posture flips during lying from 669 to 11.</li>
+    </ul></div>
+    <div><h3>Limits</h3><ul>
+      <li>Over all three postures, the steady posture matches the human label about 80 % of the judged time.</li>
+      <li>Not tested: outdoors, winter clothing, a sensor on a pole or at an angle, several people at once.</li>
+    </ul></div>
+  </div>
+  <div class="next"><button data-v="training">← How we trained it</button><button class="main" data-v="unit">Next: On a real unit →</button></div>
+  <p class="credit">Chart: recording 89 of the FIR-Image-Action dataset (CC BY-NC 4.0). Numbers: all recordings of both test rooms, each judged by a model trained only on the other room.</p>
+</div></main>
+
+<main class="doc" id="v-unit" hidden><div class="wrap">
+  <header><h2 class="t">On a real unit</h2><p class="s">Yövahti is a camera-free night watch for the Keskustori Christmas market. This model tells a sensor unit if a person is upright, sitting or lying. Below is the plan for a real unit, and what is already built.</p></header>
+  <div class="steps chain">
+    <section class="step"><h3><span class="n">1</span>Sense</h3><div class="ill"><span class="num">32×24</span><small>MLX90640 thermal sensor · 8 pictures a second</small></div><p>A small heat sensor. No camera and no microphone. It talks to the unit’s chip over I2C, with two signal wires.</p><p class="st ok">Shown on this page, with recordings from this sensor type.</p></section>
+    <section class="step"><h3><span class="n">2</span>Think</h3><div class="ill"><span class="num">24,000</span><small>parameters · three small networks</small></div><p>The model is built to run on the unit itself. With about 24,000 parameters it is small enough for an ESP32-P4 microcontroller chip, or one with similar specs.</p><p class="st todo">Next: run it on the chip.</p></section>
+    <section class="step"><h3><span class="n">3</span>Act</h3><div class="ill"><span class="num">1 to 3 min</span><small>of lying, then “are you OK?”</small></div><p>The network only names the posture. Fixed rules decide, so every alert can be explained. A wrong “lying” only starts a check-in, and movement cancels it. If nobody responds, the night patrol is guided to the spot.</p><p class="st ok">Runs today in our 3D web viewer, with simulated people.</p></section>
+  </div>
+  <div class="cols2 c3">
+    <div><h3>What leaves the unit</h3><ul>
+      <li>One short message: which unit, posture, position, movement level and time.</li>
+      <li>The heat picture stays on the unit.</li>
+      <li>Our backend already accepts this message. Today the 3D web viewer fills it with simulated people. A real unit would fill it from this model.</li>
+    </ul></div>
+    <div><h3>First checks for a pole</h3><ul>
+      <li>Higher up, a person looks smaller. We shrank the person in the recordings. The model still worked at half size, roughly a sensor at 4.7 m, and failed at a quarter size.</li>
+      <li>A person who lies still stays visible. In a 10-minute loop of real frames, the person did not fade into the background.</li>
+      <li>These checks were done on the recordings, not outdoors.</li>
+    </ul></div>
+    <div><h3>Next steps in practice</h3><ul>
+      <li>Connect the sensor to an ESP32-P4 board and run the model on the chip.</li>
+      <li>Record our own volunteers from a pole, outdoors and in winter clothing.</li>
+      <li>Train again with those recordings, then test on the square.</li>
+    </ul></div>
+  </div>
+  <div class="next"><button data-v="proof">← Results</button><button class="main" data-v="replay">Back to the replay →</button></div>
+  <p class="credit">The alarm rule and the patrol view are part of the main Yövahti project. This page only shows the posture model.</p>
 </div></main>
 
 <script type="application/json" id="data">/*__DATA__*/</script>
@@ -600,7 +655,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
   window.addEventListener('keyup', function (ev) { if (ev.key === ' ') ev.preventDefault(); });      // space is play and pause everywhere, also with a button in focus
   // address such as #rec=0&t=185.5&paused=1&speed=4 opens a fixed moment
-  var VIEWS = ['replay', 'sensor', 'training', 'proof'];
+  var VIEWS = ['replay', 'sensor', 'training', 'proof', 'unit'];
   function setView(v) {
     if (VIEWS.indexOf(v) < 0) v = 'replay'; S.view = v;
     VIEWS.forEach(function (n) { $('v-' + n).hidden = n !== v; });
@@ -639,7 +694,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     function cell(cls, html) { var d = document.createElement('div'); d.className = cls; d.innerHTML = html || ''; ch.appendChild(d); return d; }
     cell('rl', 'Human label'); cell('ln', ''); strip(cell('strip'), truth); cell('gap');
     var stf = 0; for (var q = lead + 1; q < n; q++) if ((st[q] === 2) !== (st[q - 1] === 2)) stf++;
-    [['Frame by frame', 'the answer for every single frame', HOLD.rawflips + ' flips while lying', arg], ['After 2 to 3 s of smoothing', 'what the alarm rule reads', stf + ' flips while lying', st]].forEach(function (row, ri) {
+    [['Frame by frame', 'the model’s answer for each frame', HOLD.rawflips + ' flips while lying', arg], ['After 2 to 3 s of smoothing', 'the steady posture the alarm rule uses', stf + ' flips while lying', st]].forEach(function (row, ri) {
       for (var k = 0; k < 3; k++) {
         if (k === 0) { var l = cell('rl', row[0] + '<small>' + row[1] + '</small><small class="mono">' + row[2] + '</small>'); l.style.gridRow = 'span 3'; }
         cell('ln', LN[k]); lane(cell('strip'), row[3], LK[k]);
@@ -648,7 +703,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
     });
     cell('rl', ''); cell('ln', 'seconds'); var ax = cell('axis'), tot = n / FPS;
     for (var s = 0; s <= HOLD.secs; s += 10) { var sp = document.createElement('span'); sp.textContent = s; sp.style.left = (HOLD.lead + s) / tot * 100 + '%'; ax.appendChild(sp); }
-    var lg = cell('legend', '<span><i class="sq" style="background:var(--upright)"></i>Upright</span><span><i class="sq" style="background:var(--amber)"></i>Sitting</span><span><i class="sq" style="background:var(--beacon)"></i>Lying</span><span><i class="sq" style="background:repeating-linear-gradient(135deg, #3a3a42 0 2px, #17171b 2px 4px)"></i>Between postures (label only)</span><span class="now">the person lies down at second 0</span>');
+    var lg = cell('legend', '<span><i class="sq" style="background:var(--upright)"></i>Upright</span><span><i class="sq" style="background:var(--amber)"></i>Sitting</span><span><i class="sq" style="background:var(--beacon)"></i>Lying</span><span><i class="sq" style="background:repeating-linear-gradient(135deg, #3a3a42 0 2px, #17171b 2px 4px)"></i>Between postures (in the label)</span><span class="now">the person lies down at second 0</span>');
     $('pv-secs').textContent = HOLD.secs;
   })();
   window.addEventListener('hashchange', fromHash);

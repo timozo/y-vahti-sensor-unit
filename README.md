@@ -19,9 +19,10 @@ This repository is the physical AI part of that idea: a tiny neural network that
 | Tab | What it shows |
 |---|---|
 | Replay | Three real recordings. The heat picture, the model's answer for each frame, the steady posture with its timer, and a timeline against the human labels. The network runs in your browser on every frame. |
-| What the sensor sees | Three real frames: upright, sitting, lying. |
-| How we trained it | The five steps. |
-| Results | One real lying period, frame by frame and after smoothing, and the main numbers. |
+| What the sensor sees | Three real frames: upright, sitting, lying, and how the sensor measures them. |
+| How we trained it | The five steps, and how the human labels are used. |
+| Results | One real lying period, frame by frame and after smoothing, the main numbers, what they show and their limits. |
+| On a real unit | The plan for a real unit: sensor, chip and alarm rule, what leaves the unit, first checks for a pole, and the next steps. |
 
 ## Data and credit
 
