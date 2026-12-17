@@ -107,6 +107,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .chart .strip { height: 15px; }
 .chart .gap { grid-column: 1 / -1; height: 8px; }
 #v-proof .wrap { gap: 16px; }
+#v-training .wrap { gap: 14px; }
+#v-training .step .ill { height: 112px; }
+#v-training .step .ill canvas { height: 96px; width: auto; }
+#v-training .result { padding-top: 12px; }
+#v-training .result .big { font-size: 21px; }
 .steps.chain { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cols2.c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; }
 .chain .step .ill { height: 120px; }
@@ -385,17 +390,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </div></main>
 
 <main class="doc" id="v-training" hidden><div class="wrap">
-  <header><h2 class="t">How we trained it</h2><p class="s">The model learned from recordings that people had labelled by hand. Then we tested it in a room it had not learned from.</p></header>
+  <header><h2 class="t">How we trained it</h2><p class="s">The model is a small neural network for pictures, called a convolutional neural network (CNN). We built it in PyTorch and trained it from zero on one room. Then we tested it in a room it had never seen.</p></header>
   <div class="steps">
-    <section class="step"><h3><span class="n">1</span>Recordings with labels</h3><div class="ill"><span class="num">7.9 h</span><small>126 recordings · 2 rooms</small></div><p>A public research dataset. Volunteers walk, sit and lie under the sensor. The researchers labelled what the person was doing at each moment. These are the human labels.</p></section>
-    <section class="step"><h3><span class="n">2</span>Remove the empty room</h3><div class="ill"><canvas id="tv-frame" width="320" height="240"></canvas></div><p>We take how warm each spot is when nobody is there and subtract it from every frame. What is left is the person. This only uses past frames, so a live unit can do the same.</p></section>
-    <section class="step"><h3><span class="n">3</span>Learn from one room</h3><div class="ill"><svg viewBox="0 0 200 90" width="100%" height="86" aria-hidden="true"><rect x="6" y="22" width="60" height="46" fill="none" stroke="#5e5e66"/><rect x="18" y="40" width="34" height="12" fill="#ff2442"/><path d="M70 45 H88" stroke="#5e5e66"/><rect x="92" y="14" width="7" height="62" rx="2" fill="#9a9aa2"/><rect x="110" y="22" width="7" height="46" rx="2" fill="#9a9aa2"/><rect x="128" y="30" width="7" height="30" rx="2" fill="#9a9aa2"/><path d="M140 45 H158" stroke="#5e5e66"/><circle cx="170" cy="22" r="6" fill="#8e8e98"/><circle cx="170" cy="45" r="6" fill="#d49b38"/><circle cx="170" cy="68" r="6" fill="#ff2442"/></svg><small>frame in, posture out</small></div><p>A small neural network (about 8,000 parameters) gets frames from room 1 together with their labels. It adjusts itself to match them as closely as it can.</p></section>
-    <section class="step"><h3><span class="n">4</span>Test in the other room</h3><div class="ill"><div class="rooms"><div>Room 1<small>learn</small></div><div class="te">Room 2<small>test</small></div></div><small>then the rooms are swapped</small></div><p>In room 2 the model gets only the heat pictures. Afterwards we compare its answers with the human labels. Then we swap the rooms and do it again, so each room is the test room once.</p></section>
-    <section class="step"><h3><span class="n">5</span>Make it steady</h3><div class="ill"><div class="mini"><div class="ml">frame by frame</div><div class="strip" id="tv-raw"></div><div class="ml">steady</div><div class="strip" id="tv-rep"></div></div></div><p>Three such networks vote (about 24,000 parameters together), and the result is averaged over 2 to 3 seconds. One odd frame then does not change the answer. We call this the steady posture.</p></section>
+    <section class="step"><h3><span class="n">1</span>Recordings with labels</h3><div class="ill"><span class="num">7.9 h</span><small>126 recordings · 2 rooms</small></div><p>A public research dataset. Volunteers walk, sit and lie under the sensor. Researchers wrote down what the person was doing at each moment. We call these the human labels.</p></section>
+    <section class="step"><h3><span class="n">2</span>Remove the empty room</h3><div class="ill"><canvas id="tv-frame" width="320" height="240"></canvas></div><p>For each spot, we estimate how warm it is when nobody is there. We subtract this from every heat picture. What is left is the person. We use only earlier pictures, so a live unit can do this too.</p></section>
+    <section class="step"><h3><span class="n">3</span>Learn from one room</h3><div class="ill"><svg viewBox="0 0 200 90" width="100%" height="86" aria-hidden="true"><rect x="6" y="22" width="60" height="46" fill="none" stroke="#5e5e66"/><rect x="18" y="40" width="34" height="12" fill="#ff2442"/><path d="M70 45 H88" stroke="#5e5e66"/><rect x="92" y="14" width="7" height="62" rx="2" fill="#9a9aa2"/><rect x="110" y="22" width="7" height="46" rx="2" fill="#9a9aa2"/><rect x="128" y="30" width="7" height="30" rx="2" fill="#9a9aa2"/><path d="M140 45 H158" stroke="#5e5e66"/><circle cx="170" cy="22" r="6" fill="#8e8e98"/><circle cx="170" cy="45" r="6" fill="#d49b38"/><circle cx="170" cy="68" r="6" fill="#ff2442"/></svg><small>frame in, posture out</small></div><p>The network sees a heat picture from room 1 and guesses the posture. We compare the guess with the human label. Then its parameters (about 8,000 numbers) are adjusted a little, so the next guess is less wrong. Nobody tells it what lying looks like.</p></section>
+    <section class="step"><h3><span class="n">4</span>Test in the other room</h3><div class="ill"><div class="rooms"><div>Room 1<small>learn</small></div><div class="te">Room 2<small>test</small></div></div><small>then the rooms are swapped</small></div><p>In room 2 the model gets only the heat pictures. It never sees the human labels there. We use them only afterwards, to check its answers. Then we swap the rooms, so each room is the test room once.</p></section>
+    <section class="step"><h3><span class="n">5</span>Make it steady</h3><div class="ill"><div class="mini"><div class="ml">frame by frame</div><div class="strip" id="tv-raw"></div><div class="ml">steady</div><div class="strip" id="tv-rep"></div></div></div><p>Three networks vote (about 24,000 parameters together). Each started from different random numbers. We average the answer over 2 to 3 seconds, so one odd picture does not change it. We call this the steady posture.</p></section>
   </div>
-  <div class="result">
-    <p class="big">The model never sees the human labels of the test room. We use them only to check its answers.</p>
-    <p class="s">The replay shows both as rows in its timeline: “Human label” and “Our model”. Where the two colours agree, the model agrees with the human label. The Results tab counts how often that happened.</p>
+  <div class="cols2 c3">
+    <div><h3>Inside the network</h3><ul><li>Three layers of small 3×3 filters slide over the 32×24 picture and pick up shapes. A last layer gives one score each for upright, sitting and lying.</li></ul></div>
+    <div><h3>How long it learns</h3><ul><li>It starts with random numbers, so its first guesses are random. It goes through the training pictures 16 times, then stops. A unit only runs the finished network.</li></ul></div>
+    <div><h3>How we keep it from memorising</h3><ul><li>In training we rotate, mirror and shift the pictures, and make the person warmer or fainter. So it must learn the shape of a body, not one spot in one room.</li></ul></div>
   </div>
   <div class="next"><button data-v="sensor">← What the sensor sees</button><button class="main" data-v="proof">Next: Results →</button></div>
   <p class="credit">Data and labels: FIR-Image-Action dataset, CC BY-NC 4.0.</p>
