@@ -426,24 +426,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 </div></main>
 
 <main class="doc" id="v-unit" hidden><div class="wrap">
-  <header><h2 class="t">On a real unit</h2><p class="s">Yövahti is a camera-free night watch for the Keskustori Christmas market. This model tells a sensor unit if a person is upright, sitting or lying. Below is the plan for a real unit, and what is already built.</p></header>
+  <header><h2 class="t">On a real unit</h2><p class="s">Yövahti is a camera-free night watch for the Keskustori Christmas market. This model tells a sensor unit if a person is upright, sitting or lying. On the square, sensor units would look down from poles. This is how one unit would work, what runs today, and what comes next.</p></header>
   <div class="steps chain">
-    <section class="step"><h3><span class="n">1</span>Sense</h3><div class="ill"><span class="num">32×24</span><small>MLX90640 thermal sensor · 8 pictures a second</small></div><p>A small heat sensor. No camera and no microphone. It talks to the unit’s chip over I2C, with two signal wires.</p><p class="st ok">Shown on this page, with recordings from this sensor type.</p></section>
-    <section class="step"><h3><span class="n">2</span>Think</h3><div class="ill"><span class="num">24,000</span><small>parameters · three small networks</small></div><p>The model is built to run on the unit itself. With about 24,000 parameters it is small enough for an ESP32-P4 microcontroller chip, or one with similar specs.</p><p class="st todo">Next: run it on the chip.</p></section>
-    <section class="step"><h3><span class="n">3</span>Act</h3><div class="ill"><span class="num">1 to 3 min</span><small>of lying, then “are you OK?”</small></div><p>The network only names the posture. Fixed rules decide, so every alert can be explained. A wrong “lying” only starts a check-in, and movement cancels it. If nobody responds, the night patrol is guided to the spot.</p><p class="st ok">Runs today in our 3D web viewer, with simulated people.</p></section>
+    <section class="step"><h3><span class="n">1</span>Sense</h3><div class="ill"><span class="num">32×24</span><small>MLX90640 thermal sensor · 8 pictures a second</small></div><p>A small heat sensor looks down at the ground. No camera and no microphone. It sends its picture to the unit’s chip over two signal wires (I2C).</p><p class="st ok">Today: this page replays real recordings from this sensor type.</p></section>
+    <section class="step"><h3><span class="n">2</span>Think</h3><div class="ill"><span class="num">24,000</span><small>parameters · three small networks</small></div><p>The model names the posture: upright, sitting or lying. It is built to run on the unit itself. With about 24,000 parameters it is small enough for an ESP32-P4 microcontroller chip, or one with similar specs.</p><p class="st todo">Today: runs in this browser. Next: run it on the chip.</p></section>
+    <section class="step"><h3><span class="n">3</span>Act</h3><div class="ill"><span class="num">1 to 3 min</span><small>of lying, then “are you OK?”</small></div><p>The model only names the posture. Fixed rules decide what happens next, so every alert can be explained. A wrong “lying” only leads to the question, and movement cancels it. If nobody responds, the night patrol is guided to the spot.</p><p class="st ok">Today: the rules run in our 3D web viewer, with simulated people.</p></section>
   </div>
   <div class="cols2 c3">
-    <div><h3>What leaves the unit</h3><ul>
+    <div><h3>What the unit sends</h3><ul>
       <li>One short message: which unit, posture, position, movement level and time.</li>
-      <li>The heat picture stays on the unit.</li>
-      <li>Our backend already accepts this message. Today the 3D web viewer fills it with simulated people. A real unit would fill it from this model.</li>
+      <li>The heat picture never leaves the unit.</li>
+      <li>Our backend already accepts this message. Today it comes from simulated people in the 3D web viewer. On a real unit it would come from this model.</li>
     </ul></div>
-    <div><h3>First checks for a pole</h3><ul>
-      <li>Higher up, a person looks smaller. We shrank the person in the recordings. The model still worked at half size, roughly a sensor at 4.7 m, and failed at a quarter size.</li>
-      <li>A person who lies still stays visible. In a 10-minute loop of real frames, the person did not fade into the background.</li>
-      <li>These checks were done on the recordings, not outdoors.</li>
+    <div><h3>Can it work from a pole?</h3><ul>
+      <li>On a pole the sensor hangs higher, so a person looks smaller. We shrank the person in the recordings. The model still worked at half size, which is like a sensor at about 4.7 m. At a quarter size it failed.</li>
+      <li>A person who lies still must stay visible. We replayed real frames of a lying person for 10 minutes. The person did not fade into the background.</li>
+      <li>Both were first tests on the indoor recordings. A test on a real pole outdoors comes next.</li>
     </ul></div>
-    <div><h3>Next steps in practice</h3><ul>
+    <div><h3>What comes next</h3><ul>
       <li>Connect the sensor to an ESP32-P4 board and run the model on the chip.</li>
       <li>Record our own volunteers from a pole, outdoors and in winter clothing.</li>
       <li>Train again with those recordings, then test on the square.</li>

@@ -22,7 +22,7 @@ This repository is the physical AI part of that idea: a tiny neural network that
 | What the sensor sees | Three real frames: upright, sitting, lying, and how the sensor measures them. |
 | How we trained it | The five steps, and how the human labels are used. |
 | Results | One real lying period, frame by frame and after smoothing, the main numbers, what they show and their limits. |
-| On a real unit | The plan for a real unit: sensor, chip and alarm rule, what leaves the unit, first checks for a pole, and the next steps. |
+| On a real unit | The plan for a real unit: sensor, chip and alarm rule, what the unit sends, first tests for a pole, and the next steps. |
 
 ## Data and credit
 
